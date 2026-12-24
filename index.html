@@ -68,11 +68,6 @@
 		<! 햄버거 가져오기 FROM CODEPEN-->
 
 		<!--공유버튼 생성-->
-		<!-- Go to www.addthis.com/dashboard to customize your tools -->
-		<script
-			type="text/javascript"
-			src="//s7.addthis.com/js/300/addthis_widget.js#pubid=ra-5f0ab2b8f406e364"
-		></script>
 		<style>
 			html {
 				scroll-behavior: smooth;
@@ -250,8 +245,44 @@
 					<p>動物園管理員正在找尋與你最相似的動物</p>
 				</div>
 				<!--공유기능-->
-				<!-- Go to www.addthis.com/dashboard to customize your tools -->
-				<div class="addthis_inline_share_toolbox mt-4"></div>
+				<div class="mt-4" style="display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;">
+					<button type="button" id="share-result-btn" style="border:0;border-radius:999px;padding:.65rem 1.1rem;background:#4965a6;color:#fff;font-weight:700;cursor:pointer;">分享我的結果</button>
+					<button type="button" id="share-line-btn" style="border:0;border-radius:999px;padding:.65rem 1.1rem;background:#06c755;color:#fff;font-weight:700;cursor:pointer;">LINE 分享</button>
+					<button type="button" id="copy-link-btn" style="border:2px solid #4965a6;border-radius:999px;padding:.6rem 1.1rem;background:#fff;color:#4965a6;font-weight:700;cursor:pointer;">複製連結</button>
+				</div>
+				<p id="share-feedback" role="status" style="min-height:1.2em;margin:.4rem 0 0;color:#4965a6;font-size:.9rem;"></p>
+				<script>
+				(function () {
+					var siteUrl = 'https://animalfacetw.com/';
+					function shareText() {
+						var titleEl = document.querySelector('.result-message div');
+						var title = titleEl ? titleEl.textContent.trim() : '';
+						return title && title !== '알수없음'
+							? '我的動物相是「' + title + '」！你是哪一種？'
+							: '你是哪一種動物相？來測測看！';
+					}
+					function feedback(msg) {
+						document.getElementById('share-feedback').textContent = msg;
+					}
+					async function copyLink() {
+						try {
+							await navigator.clipboard.writeText(shareText() + ' ' + siteUrl);
+							feedback('已複製，貼給朋友吧！');
+						} catch (e) {
+							feedback(siteUrl);
+						}
+					}
+					document.getElementById('share-result-btn').addEventListener('click', async function () {
+						if (navigator.share) {
+							try { await navigator.share({ title: '動物相測驗', text: shareText(), url: siteUrl }); } catch (e) {}
+						} else { copyLink(); }
+					});
+					document.getElementById('share-line-btn').addEventListener('click', function () {
+						window.open('https://social-plugins.line.me/lineit/share?url=' + encodeURIComponent(siteUrl) + '&text=' + encodeURIComponent(shareText()), '_blank', 'noopener');
+					});
+					document.getElementById('copy-link-btn').addEventListener('click', copyLink);
+				})();
+				</script>
 				<!--끝 공유기능-->
 
 				<div class="pt-3 image-title-wrap">
@@ -275,7 +306,7 @@
 							src="img/instagram.png"
 							alt=""
 							class="instagram"
-						/>&ensp;instagram</span
+						/>&ensp;追蹤 @animal_face.tw</span
 					>
 				</button>
 
